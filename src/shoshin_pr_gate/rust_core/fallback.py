@@ -415,8 +415,6 @@ def compile_historia_changelog(
     compliant_count = 0
 
     for item in commits:
-        if not isinstance(item, Mapping):
-            continue
         msg = str(item.get("message") or "")
         sha_raw = str(item.get("sha") or "unknown")
         short_sha = sha_raw[:7] if sha_raw else "unknown"
