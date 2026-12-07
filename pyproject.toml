@@ -43,6 +43,12 @@ dev = [
 shoshin-pr-gate = "shoshin_pr_gate.cli:main"
 shoshin-pr-gate-mcp = "shoshin_pr_gate.mcp_server:main"
 
+[project.urls]
+Homepage = "https://github.com/skupriienko/shoshin-pr-gate"
+Repository = "https://github.com/skupriienko/shoshin-pr-gate.git"
+Interactive_Lab = "https://skupriienko.github.io/shoshin-pr-gate/"
+Issues = "https://github.com/skupriienko/shoshin-pr-gate/issues"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
