@@ -1,6 +1,6 @@
 # shoshin-gate
 
-[![CI](https://github.com/skupriienko/shoshin-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/shoshin-gate/actions/workflows/ci.yml) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg) ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg) ![Rust Core](https://img.shields.io/badge/rust-pure%20safe%20core-orange.svg)
+![Version](https://img.shields.io/badge/version-1.0.1-blue.svg) [![CI](https://github.com/skupriienko/shoshin-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/shoshin-gate/actions/workflows/ci.yml) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg) ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg) ![Rust Core](https://img.shields.io/badge/rust-pure%20safe%20core-orange.svg)
 
 > Stop rubber-stamping noisy, high-entropy PRs — anonymize diffs for blind review, gate AST complexity spikes, lint commit rationale, and compile changelogs.
 
