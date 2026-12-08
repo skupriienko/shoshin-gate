@@ -1,4 +1,4 @@
-"""Integration tests for shoshin-pr-gate CLI, MCP server, and 0-Cyrillic purity."""
+"""Integration tests for shoshin-gate CLI, MCP server, and 0-Cyrillic purity."""
 from __future__ import annotations
 
 import io
@@ -6,8 +6,8 @@ import json
 import re
 from pathlib import Path
 
-from shoshin_pr_gate.cli import main as cli_main
-from shoshin_pr_gate.mcp_server import PROTOCOL_VERSION, TOOLS, run_stdio_server
+from shoshin_gate.cli import main as cli_main
+from shoshin_gate.mcp_server import PROTOCOL_VERSION, TOOLS, run_stdio_server
 
 
 def test_cli_and_mcp_roundtrip(tmp_path: Path) -> None:

@@ -1,4 +1,4 @@
-"""Open-source Apache-2.0 license verification for shoshin-pr-gate."""
+"""Open-source Apache-2.0 license verification for shoshin-gate."""
 from __future__ import annotations
 
 from pathlib import Path

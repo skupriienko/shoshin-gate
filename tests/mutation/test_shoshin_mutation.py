@@ -1,7 +1,7 @@
-"""Deterministic mutation tests for shoshin-pr-gate."""
+"""Deterministic mutation tests for shoshin-gate."""
 from __future__ import annotations
 
-from shoshin_pr_gate import (
+from shoshin_gate import (
     anonymize_solomon_diff_raw,
     check_entropy_gate_raw,
     lint_rhetorical_commit_raw,

@@ -1,4 +1,4 @@
-"""Command-line interface for shoshin-pr-gate (9 subcommands)."""
+"""Command-line interface for shoshin-gate (9 subcommands)."""
 from __future__ import annotations
 
 import argparse
@@ -24,7 +24,7 @@ def _emit(data: Any) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="shoshin-pr-gate",
+        prog="shoshin-gate",
         description="Solomon blind-review diff anonymizer, Hyle AST scorer, entropy gate, and Historia compiler.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_hist = sub.add_parser("compile-changelog", help="Compile Historia Markdown changelog from commits JSON")
     p_hist.add_argument("commits_json", type=Path)
-    p_hist.add_argument("--version", default="1.0.0")
+    p_hist.add_argument("--version", default="1.0.1")
 
     p_audit = sub.add_parser("audit-pr", help="Run composite Shoshin PR gate audit")
     p_audit.add_argument("--diff-file", type=Path, required=True)

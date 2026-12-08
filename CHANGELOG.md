@@ -1,0 +1,10 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+## [1.0.1] - 2026-12-08
+
+### Changed
+- Renamed package and repository from `shoshin-pr-gate` to `shoshin-gate` (`src/shoshin_gate`, CLI `shoshin-gate`, MCP `shoshin-gate-mcp`, keeping `shoshin-pr-gate` as a compatibility alias).
+- Updated `pyproject.toml` description and polished `README.md` with pain-first framing, technical reference, non-use cases, and maintainer details.
+- Added runnable `examples/quickstart.py` and `docs/spec.md`.

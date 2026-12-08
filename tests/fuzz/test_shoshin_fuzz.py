@@ -1,15 +1,15 @@
-"""Fuzz tests for shoshin-pr-gate."""
+"""Fuzz tests for shoshin-gate."""
 from __future__ import annotations
 
 import io
 
-from shoshin_pr_gate import (
+from shoshin_gate import (
     anonymize_solomon_diff_raw,
     compile_historia_changelog_raw,
     lint_rhetorical_commit_raw,
     score_hyle_ast_raw,
 )
-from shoshin_pr_gate.mcp_server import MAX_STDIN_LINE_BYTES, run_stdio_server
+from shoshin_gate.mcp_server import MAX_STDIN_LINE_BYTES, run_stdio_server
 
 
 def test_fuzz_empty_and_malformed_inputs() -> None:

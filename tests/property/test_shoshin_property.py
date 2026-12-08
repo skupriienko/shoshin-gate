@@ -1,10 +1,10 @@
-"""Hypothesis property tests for shoshin-pr-gate."""
+"""Hypothesis property tests for shoshin-gate."""
 from __future__ import annotations
 
 from hypothesis import given
 from hypothesis import strategies as st
 
-from shoshin_pr_gate import (
+from shoshin_gate import (
     anonymize_solomon_diff_raw,
     lint_rhetorical_commit_raw,
     score_hyle_ast_raw,

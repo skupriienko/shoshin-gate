@@ -1,4 +1,4 @@
-"""Typed data models for shoshin-pr-gate."""
+"""Typed data models for shoshin-gate."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field

@@ -39,7 +39,7 @@ def _round4(val: float) -> float:
 
 
 def ping() -> dict[str, Any]:
-    return {"worker": "python-fallback", "version": "1.0.0", "forbid_unsafe": True}
+    return {"worker": "python-fallback", "version": "1.0.1", "forbid_unsafe": True}
 
 
 def _strip_inline_comment(text: str) -> tuple[str, bool]:
@@ -406,7 +406,7 @@ def lint_rhetorical_commit(message: str) -> dict[str, Any]:
 def compile_historia_changelog(
     commits: Sequence[Mapping[str, Any]],
     *,
-    version: str = "1.0.0",
+    version: str = "1.0.1",
 ) -> dict[str, Any]:
     """Compile a structured Markdown release narrative from commit records."""
     order = ("Features", "Fixes", "Refactors", "Docs & Tests", "Other")

@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "shoshin-pr-gate"
-version = "1.0.0"
-description = "Zero-dependency Solomon blind-review diff anonymizer, Aristotelian Hyle AST scorer, differential entropy Fire-Filter gate, rhetorical commit linter, and Historia changelog compiler with Pure Safe Rust core, CLI, and MCP server."
+name = "shoshin-gate"
+version = "1.0.1"
+description = "Stop rubber-stamping noisy, high-entropy PRs — anonymize diffs for blind review, gate AST complexity spikes, lint commit rationale, and compile changelogs."
 readme = "README.md"
 authors = [
     { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
@@ -40,20 +40,22 @@ dev = [
 ]
 
 [project.scripts]
-shoshin-pr-gate = "shoshin_pr_gate.cli:main"
-shoshin-pr-gate-mcp = "shoshin_pr_gate.mcp_server:main"
+shoshin-gate = "shoshin_gate.cli:main"
+shoshin-gate-mcp = "shoshin_gate.mcp_server:main"
+shoshin-pr-gate = "shoshin_gate.cli:main"
+shoshin-pr-gate-mcp = "shoshin_gate.mcp_server:main"
 
 [project.urls]
-Homepage = "https://github.com/skupriienko/shoshin-pr-gate"
-Repository = "https://github.com/skupriienko/shoshin-pr-gate.git"
-Interactive_Lab = "https://skupriienko.github.io/shoshin-pr-gate/"
-Issues = "https://github.com/skupriienko/shoshin-pr-gate/issues"
+Homepage = "https://github.com/skupriienko/shoshin-gate"
+Repository = "https://github.com/skupriienko/shoshin-gate.git"
+Interactive_Lab = "https://skupriienko.github.io/shoshin-gate/"
+Issues = "https://github.com/skupriienko/shoshin-gate/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-shoshin_pr_gate = ["py.typed"]
+shoshin_gate = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

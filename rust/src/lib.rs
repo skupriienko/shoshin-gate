@@ -979,7 +979,7 @@ pub fn dispatch_request(req: &JsonValue) -> JsonValue {
             let version = payload
                 .and_then(|p| p.get("version"))
                 .and_then(|v| v.as_str())
-                .unwrap_or("1.0.0");
+                .unwrap_or("1.0.1");
             ok_response(compile_historia_changelog(commits, version))
         }
         _ => err_response(&format!("Unknown op '{op}'")),
@@ -1021,7 +1021,7 @@ mod tests {
         let mut c = BTreeMap::new();
         c.insert("sha".to_string(), JsonValue::Str("abcdef123456".to_string()));
         c.insert("message".to_string(), JsonValue::Str(msg.to_string()));
-        let ch = compile_historia_changelog(&[JsonValue::Object(c)], "1.0.0");
+        let ch = compile_historia_changelog(&[JsonValue::Object(c)], "1.0.1");
         assert!(ch.as_object().unwrap()["markdown"]
             .as_str()
             .unwrap()

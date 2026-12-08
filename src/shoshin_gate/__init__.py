@@ -1,4 +1,4 @@
-"""shoshin-pr-gate: Solomon blind-review diff anonymizer, Hyle AST scorer, entropy gate, and Historia compiler."""
+"""shoshin-gate: Solomon blind-review diff anonymizer, Hyle AST scorer, entropy gate, and Historia compiler."""
 from __future__ import annotations
 
 from .gate_engine import audit_pr_bundle
@@ -32,4 +32,4 @@ __all__ = [
     "verify_license_status",
 ]
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
