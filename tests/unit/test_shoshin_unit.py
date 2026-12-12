@@ -49,8 +49,8 @@ def test_rust_parity_across_all_engines() -> None:
     assert lint_rhetorical_commit_raw(msg, backend="rust") == lint_rhetorical_commit_raw(msg, backend="python")
 
     commits = [{"sha": "abcdef123456", "message": msg}]
-    assert compile_historia_changelog_raw(commits, version="1.0.1", backend="rust") == compile_historia_changelog_raw(
-        commits, version="1.0.1", backend="python"
+    assert compile_historia_changelog_raw(commits, version="1.0.2", backend="rust") == compile_historia_changelog_raw(
+        commits, version="1.0.2", backend="python"
     )
 
 

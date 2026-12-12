@@ -96,7 +96,7 @@ def lint_rhetorical_commit_raw(message: str, *, backend: str = "auto") -> dict[s
 def compile_historia_changelog_raw(
     commits: Sequence[Mapping[str, Any]],
     *,
-    version: str = "1.0.1",
+    version: str = "1.0.2",
     backend: str = "auto",
 ) -> dict[str, Any]:
     norm = [dict(c) for c in commits]

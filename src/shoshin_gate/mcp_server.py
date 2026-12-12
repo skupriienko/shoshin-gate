@@ -17,7 +17,7 @@ from .rust_core import (
 )
 
 SERVER_NAME = "shoshin-gate-mcp"
-SERVER_VERSION = "1.0.1"
+SERVER_VERSION = "1.0.2"
 PROTOCOL_VERSION = "2026-07-28"
 MAX_STDIN_LINE_BYTES = 4_194_304
 
@@ -116,7 +116,7 @@ def _call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
     if name == "shoshin_lint_commit":
         return lint_rhetorical_commit_raw(str(args["message"]))
     if name == "shoshin_compile_changelog":
-        return compile_historia_changelog_raw(args["commits"], version=str(args.get("version", "1.0.1")))
+        return compile_historia_changelog_raw(args["commits"], version=str(args.get("version", "1.0.2")))
     if name == "shoshin_audit_pr":
         return audit_pr_bundle(
             diff_text=str(args["diff_text"]),
