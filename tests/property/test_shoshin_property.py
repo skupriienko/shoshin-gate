@@ -1,4 +1,5 @@
 """Hypothesis property tests for shoshin-gate."""
+
 from __future__ import annotations
 
 from hypothesis import given
@@ -11,7 +12,9 @@ from shoshin_gate import (
 )
 
 
-@given(st.text(alphabet=st.characters(min_codepoint=32, max_codepoint=126), min_size=0, max_size=200))
+@given(
+    st.text(alphabet=st.characters(min_codepoint=32, max_codepoint=126), min_size=0, max_size=200)
+)
 def test_hyle_score_bounds(source: str) -> None:
     res = score_hyle_ast_raw(source, backend="python")
     assert res["loc"] >= 0

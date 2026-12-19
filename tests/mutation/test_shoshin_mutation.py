@@ -1,4 +1,5 @@
 """Deterministic mutation tests for shoshin-gate."""
+
 from __future__ import annotations
 
 from shoshin_gate import (

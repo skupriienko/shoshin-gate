@@ -1,4 +1,5 @@
 """shoshin-gate: Solomon blind-review diff anonymizer, Hyle AST scorer, entropy gate, and Historia compiler."""
+
 from __future__ import annotations
 
 from .gate_engine import audit_pr_bundle

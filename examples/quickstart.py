@@ -1,4 +1,5 @@
 """Runnable quickstart for shoshin-gate: blind-review diff anonymization and PR gating."""
+
 from __future__ import annotations
 
 import json
@@ -19,7 +20,9 @@ def main() -> None:
         "+    return cleaned or '/'\n"
     )
     base_source = "def route(path: str) -> str:\n    return path.strip()\n"
-    head_source = "def route(path: str) -> str:\n    cleaned = path.strip()\n    return cleaned or '/'\n"
+    head_source = (
+        "def route(path: str) -> str:\n    cleaned = path.strip()\n    return cleaned or '/'\n"
+    )
     commit_message = "fix(router): fallback to root path when stripped path is empty"
 
     report = audit_pr_bundle(

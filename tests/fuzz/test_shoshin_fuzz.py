@@ -1,4 +1,5 @@
 """Fuzz tests for shoshin-gate."""
+
 from __future__ import annotations
 
 import io

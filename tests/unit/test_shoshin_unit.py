@@ -1,4 +1,5 @@
 """Unit tests for shoshin-gate."""
+
 from __future__ import annotations
 
 from shoshin_gate import (
@@ -40,18 +41,22 @@ def test_rust_parity_across_all_engines() -> None:
 
     base_src = "def f(x):\n    return x + 1\n"
     head_src = "def f(x):\n    if x > 0:\n        y = x + 1\n        return y\n    return 0\n"
-    assert score_hyle_ast_raw(head_src, backend="rust") == score_hyle_ast_raw(head_src, backend="python")
+    assert score_hyle_ast_raw(head_src, backend="rust") == score_hyle_ast_raw(
+        head_src, backend="python"
+    )
     assert check_entropy_gate_raw(base_src, head_src, backend="rust") == check_entropy_gate_raw(
         base_src, head_src, backend="python"
     )
 
     msg = "feat: add entropy gate\n\nWHY: Prevent complexity drift\nWHAT: Add Fire-Filter check\nIMPACT: Safer PR merges"
-    assert lint_rhetorical_commit_raw(msg, backend="rust") == lint_rhetorical_commit_raw(msg, backend="python")
+    assert lint_rhetorical_commit_raw(msg, backend="rust") == lint_rhetorical_commit_raw(
+        msg, backend="python"
+    )
 
     commits = [{"sha": "abcdef123456", "message": msg}]
-    assert compile_historia_changelog_raw(commits, version="1.0.2", backend="rust") == compile_historia_changelog_raw(
-        commits, version="1.0.2", backend="python"
-    )
+    assert compile_historia_changelog_raw(
+        commits, version="1.0.2", backend="rust"
+    ) == compile_historia_changelog_raw(commits, version="1.0.2", backend="python")
 
 
 def test_audit_bundle_and_license() -> None:

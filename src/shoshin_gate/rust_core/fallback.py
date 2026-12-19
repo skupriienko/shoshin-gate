@@ -1,4 +1,5 @@
 """Pure-Python fallback with exact algorithmic parity to Pure Safe Rust shoshin_pr_core."""
+
 from __future__ import annotations
 
 import math
@@ -7,15 +8,86 @@ from typing import Any
 
 _KEYWORDS: frozenset[str] = frozenset(
     {
-        "def", "fn", "class", "struct", "if", "elif", "else", "for", "while", "return",
-        "import", "from", "as", "with", "try", "except", "finally", "raise", "yield",
-        "async", "await", "let", "mut", "pub", "use", "mod", "match", "impl", "trait",
-        "enum", "const", "static", "true", "false", "True", "False", "None", "self",
-        "cls", "int", "str", "float", "bool", "list", "dict", "set", "tuple", "len",
-        "range", "print", "assert", "pass", "break", "continue", "in", "is", "not",
-        "and", "or", "lambda", "del", "global", "nonlocal", "type", "super", "object",
-        "Exception", "ValueError", "TypeError", "KeyError", "RuntimeError", "Path",
-        "Any", "Option", "Result", "Some", "Ok", "Err", "Vec", "String",
+        "def",
+        "fn",
+        "class",
+        "struct",
+        "if",
+        "elif",
+        "else",
+        "for",
+        "while",
+        "return",
+        "import",
+        "from",
+        "as",
+        "with",
+        "try",
+        "except",
+        "finally",
+        "raise",
+        "yield",
+        "async",
+        "await",
+        "let",
+        "mut",
+        "pub",
+        "use",
+        "mod",
+        "match",
+        "impl",
+        "trait",
+        "enum",
+        "const",
+        "static",
+        "true",
+        "false",
+        "True",
+        "False",
+        "None",
+        "self",
+        "cls",
+        "int",
+        "str",
+        "float",
+        "bool",
+        "list",
+        "dict",
+        "set",
+        "tuple",
+        "len",
+        "range",
+        "print",
+        "assert",
+        "pass",
+        "break",
+        "continue",
+        "in",
+        "is",
+        "not",
+        "and",
+        "or",
+        "lambda",
+        "del",
+        "global",
+        "nonlocal",
+        "type",
+        "super",
+        "object",
+        "Exception",
+        "ValueError",
+        "TypeError",
+        "KeyError",
+        "RuntimeError",
+        "Path",
+        "Any",
+        "Option",
+        "Result",
+        "Some",
+        "Ok",
+        "Err",
+        "Vec",
+        "String",
     }
 )
 
@@ -31,7 +103,9 @@ _META_PREFIXES: tuple[str, ...] = (
 )
 
 _FORM_ONLY: frozenset[str] = frozenset({"def", "class", "with", "try", "finally", "match"})
-_BRANCH_KW: frozenset[str] = frozenset({"if", "elif", "for", "while", "except", "case", "and", "or"})
+_BRANCH_KW: frozenset[str] = frozenset(
+    {"if", "elif", "for", "while", "except", "case", "and", "or"}
+)
 
 
 def _round4(val: float) -> float:
@@ -66,8 +140,10 @@ def _strip_inline_comment(text: str) -> tuple[str, bool]:
             in_double = not in_double
             i += 1
             continue
-        if not in_single and not in_double and (
-            ch == "#" or (ch == "/" and i + 1 < n and text[i + 1] == "/")
+        if (
+            not in_single
+            and not in_double
+            and (ch == "#" or (ch == "/" and i + 1 < n and text[i + 1] == "/"))
         ):
             return text[:i].rstrip(), True
         i += 1
@@ -317,7 +393,9 @@ def check_entropy_gate(
     if delta_loc > max_delta_loc:
         violations.append(f"delta_loc {delta_loc} exceeds max_delta_loc {max_delta_loc}")
     if head_hyle_ratio > max_hyle_ratio:
-        violations.append(f"head_hyle_ratio {head_hyle_ratio} exceeds max_hyle_ratio {max_hyle_ratio}")
+        violations.append(
+            f"head_hyle_ratio {head_hyle_ratio} exceeds max_hyle_ratio {max_hyle_ratio}"
+        )
 
     passed = len(violations) == 0
     return {
@@ -387,7 +465,9 @@ def lint_rhetorical_commit(message: str) -> dict[str, Any]:
         warnings.append("Subject exceeds 72 characters")
 
     subject_pts = 0 if not subject else (25 if subject_length <= 72 else 15)
-    score = subject_pts + (25 if has_why else 0) + (25 if has_what else 0) + (25 if has_impact else 0)
+    score = (
+        subject_pts + (25 if has_why else 0) + (25 if has_what else 0) + (25 if has_impact else 0)
+    )
     ok = bool(subject) and has_why and has_what and has_impact
 
     return {

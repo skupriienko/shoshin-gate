@@ -1,4 +1,5 @@
 """Zero-dependency Stdio JSON-RPC 2.0 MCP Server (protocolVersion 2026-07-28) for shoshin-gate."""
+
 from __future__ import annotations
 
 import json
@@ -25,7 +26,11 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "shoshin_anonymize_diff",
         "description": "Strip author metadata, comments, and normalize identifiers in a unified diff.",
-        "inputSchema": {"type": "object", "required": ["diff_text"], "properties": {"diff_text": {"type": "string"}}},
+        "inputSchema": {
+            "type": "object",
+            "required": ["diff_text"],
+            "properties": {"diff_text": {"type": "string"}},
+        },
     },
     {
         "name": "shoshin_hyle_score",
@@ -58,7 +63,11 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "shoshin_lint_commit",
         "description": "Lint commit message for WHY/WHAT/IMPACT rhetorical structure.",
-        "inputSchema": {"type": "object", "required": ["message"], "properties": {"message": {"type": "string"}}},
+        "inputSchema": {
+            "type": "object",
+            "required": ["message"],
+            "properties": {"message": {"type": "string"}},
+        },
     },
     {
         "name": "shoshin_compile_changelog",
@@ -116,7 +125,9 @@ def _call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
     if name == "shoshin_lint_commit":
         return lint_rhetorical_commit_raw(str(args["message"]))
     if name == "shoshin_compile_changelog":
-        return compile_historia_changelog_raw(args["commits"], version=str(args.get("version", "1.0.2")))
+        return compile_historia_changelog_raw(
+            args["commits"], version=str(args.get("version", "1.0.2"))
+        )
     if name == "shoshin_audit_pr":
         return audit_pr_bundle(
             diff_text=str(args["diff_text"]),
@@ -157,15 +168,25 @@ def handle_rpc_request(req: dict[str, Any]) -> dict[str, Any] | None:
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
-                "result": {"content": [{"type": "text", "text": json.dumps(payload)}], "isError": False},
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps(payload)}],
+                    "isError": False,
+                },
             }
         except (KeyError, TypeError, ValueError, OSError) as exc:
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
-                "result": {"content": [{"type": "text", "text": json.dumps({"error": str(exc)})}], "isError": True},
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps({"error": str(exc)})}],
+                    "isError": True,
+                },
             }
-    return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}
+    return {
+        "jsonrpc": "2.0",
+        "id": req_id,
+        "error": {"code": -32601, "message": f"Method not found: {method}"},
+    }
 
 
 def run_stdio_server(stdin: TextIO | None = None, stdout: TextIO | None = None) -> None:
@@ -186,7 +207,11 @@ def run_stdio_server(stdin: TextIO | None = None, stdout: TextIO | None = None) 
                 req = json.loads(raw)
                 resp = handle_rpc_request(req)
             except json.JSONDecodeError as exc:
-                resp = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(exc)}}
+                resp = {
+                    "jsonrpc": "2.0",
+                    "id": None,
+                    "error": {"code": -32700, "message": str(exc)},
+                }
         if resp is not None:
             out_stream.write(json.dumps(resp) + "\n")
             out_stream.flush()

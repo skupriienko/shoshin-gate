@@ -1,4 +1,5 @@
 """Command-line interface for shoshin-gate (9 subcommands)."""
+
 from __future__ import annotations
 
 import argparse
@@ -29,7 +30,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_anon = sub.add_parser("anonymize-diff", help="Anonymize diff metadata, comments, and identifiers")
+    p_anon = sub.add_parser(
+        "anonymize-diff", help="Anonymize diff metadata, comments, and identifiers"
+    )
     p_anon.add_argument("diff_file", type=Path)
 
     p_hyle = sub.add_parser("hyle-score", help="Score Python file Matter vs Form complexity")
@@ -48,7 +51,9 @@ def main(argv: list[str] | None = None) -> int:
     p_lint.add_argument("--message", default=None)
     p_lint.add_argument("--file", type=Path, default=None)
 
-    p_hist = sub.add_parser("compile-changelog", help="Compile Historia Markdown changelog from commits JSON")
+    p_hist = sub.add_parser(
+        "compile-changelog", help="Compile Historia Markdown changelog from commits JSON"
+    )
     p_hist.add_argument("commits_json", type=Path)
     p_hist.add_argument("--version", default="1.0.2")
 
@@ -72,7 +77,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "hyle-score":
         src = args.source_file.read_text(encoding="utf-8")
-        _emit(score_hyle_ast_raw(src, matter_weight=args.matter_weight, form_weight=args.form_weight))
+        _emit(
+            score_hyle_ast_raw(src, matter_weight=args.matter_weight, form_weight=args.form_weight)
+        )
         return 0
     if args.command == "entropy-gate":
         base = args.base_file.read_text(encoding="utf-8")
@@ -87,7 +94,11 @@ def main(argv: list[str] | None = None) -> int:
         _emit(res)
         return 0 if res["passed"] else 1
     if args.command == "lint-commit":
-        msg = args.message if args.message is not None else (args.file.read_text(encoding="utf-8") if args.file else "")
+        msg = (
+            args.message
+            if args.message is not None
+            else (args.file.read_text(encoding="utf-8") if args.file else "")
+        )
         res = lint_rhetorical_commit_raw(msg)
         _emit(res)
         return 0 if res["ok"] else 1

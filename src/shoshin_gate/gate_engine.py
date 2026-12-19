@@ -1,4 +1,5 @@
 """Composite PR audit engine combining Solomon anonymization, Hyle AST, entropy gate, and rhetorical lint."""
+
 from __future__ import annotations
 
 from typing import Any
