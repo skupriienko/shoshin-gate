@@ -66,12 +66,12 @@ See [`examples/quickstart.py`](examples/quickstart.py) for a runnable example an
 
 ## Competitive Comparison Matrix
 
-| Capability | `shoshin-gate` | Standard PR Review | SAST Scanners |
-| :--- | :--- | :--- | :--- |
-| Runtime dependencies | `0` (pure stdlib) | Manual | Heavy |
-| Author-anonymized diffing | Built-in | None | None |
-| Entropy & AST complexity delta | Built-in + Safe Rust | None | Partial |
-| Rhetorical commit lint | Built-in | Manual | None |
+| Capability | `shoshin-gate` | `Radon` + `Xenon` | `Lizard` | `commitlint` + `git-cliff` |
+| :--- | :---: | :---: | :---: | :---: |
+| Author-anonymized blind diff | Built-in (Solomon) | No | No | No |
+| AST complexity delta | Built-in (Hyle) | Whole-file | Whole-file | No |
+| Commit rationale lint | Built-in | No | No | Format (`commitlint`) |
+| Runtime dependencies | `0` (stdlib + Rust) | Python pkg | Python pkg | Node + Rust |
 
 See [Architecture](docs/ARCHITECTURE.md) and [Competitive Research](docs/COMPETITIVE_RESEARCH.md).
 

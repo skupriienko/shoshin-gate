@@ -1,90 +1,112 @@
-# `shoshin-gate` Architecture
+# Architecture: `shoshin-gate` (v1.0.2)
 
-## Overview
+`shoshin-gate` stops rubber-stamping noisy, high-entropy PRs. It anonymizes diffs for blind review (**Solomon**), scores AST complexity deltas (**Hyle**), blocks high-entropy churn (**Entropy Gate**), lints commit rationale (**Rhetorical Commit Lint**), and compiles changelogs—backed by a **Pure Safe Rust (`#![forbid(unsafe_code)]`) worker (`shoshin-pr-worker`)** with exact pure-Python fallback parity and zero runtime dependencies (`dependencies = []`).
 
-`shoshin-gate` is a deterministic, local-first engineering tool designed to run offline with zero mandatory runtime dependencies. It separates its public CLI / Python SDK / stdio MCP interface from pure evaluation logic so outputs remain reproducible in CI/CD pipelines, interactive agent harnesses, and air-gapped environments.
-
-## System Context & Dual-Plane Pipeline
+## System Pipeline (ASCII Architecture)
 
 ```text
-  Caller (CLI | Python SDK | Stdio MCP JSON-RPC 2.0)
-                          |
-                          v
-  +--------------------------------------------------+
-  |               Input Validation Layer              |
-  |  (schema checks, bounds, safe path confinement)   |
-  +-------------------------+------------------------+
-                            |
-                            v
-  +--------------------------------------------------+
-  |              Deterministic Core Engine            |
-  |   (pure functions, repeatable scoring / gating)   |
-  +-------------------------+------------------------+
-                            |
-            +---------------+---------------+
-            v                               v
-   [Structured JSON / Exit Code]   [Human Markdown Report]
++-----------------------------------------------------------------------+
+|  Entrypoints: CLI (`shoshin-gate` | `shoshin-pr-gate`) | 8-Tool MCP   |
++-----------------------------------------------------------------------+
+                                   |
+                                   v
++-----------------------------------------------------------------------+
+|  Plane 1: Composite PR Audit Engine (`gate_engine.py`)                |
+|    - Solomon anonymizer : strips author identity for blind PR review  |
+|    - Hyle AST scorer    : base vs. head AST complexity delta          |
+|    - Entropy gate       : detects noisy, unsplit high-entropy diffs   |
+|    - Commit lint        : rhetorical rationale & message quality      |
+|    - Changelog compiler : structured release notes from commits       |
++-----------------------------------------------------------------------+
+                                   |
+                                   v
++-----------------------------------------------------------------------+
+|  Plane 2: Dual-Backend Core (`rust_core/` & `rust/` | Python Parity)  |
+|  - `#![forbid(unsafe_code)]` Pure Safe Rust worker (`shoshin-pr-worker`)
+|  - Automatic exact-parity pure-Python fallback when unbuilt           |
++-----------------------------------------------------------------------+
+                                   |
+                                   v
++-----------------------------------------------------------------------+
+|  Plane 3: Typed Models (`models.py`) & Verdict Output (JSON / CLI)    |
+|  - `SolomonDiffResult`, `HyleAstScore`, `EntropyGateResult`,          |
+|    `RhetoricalCommitLint`                                             |
++-----------------------------------------------------------------------+
 ```
 
-## Module Responsibilities
+## Module Layout & Real Symbols
 
-| Layer | Responsibility | Invariant |
+| Module Path | Responsibility | Key Symbols / Contracts |
 | :--- | :--- | :--- |
-| CLI Entrypoint | Argument parsing, exit codes, `--json` output | Deterministic exit `0` (pass) / non-zero (fail) |
-| Python Public API | Typed immutable inputs & structured result objects | Pure functions with no hidden network calls |
-| Core Engine | Domain-specific analysis, gating, or scoring | Reproducible results for identical inputs |
-| MCP Server (where enabled) | Bounded stdio JSON-RPC 2.0 tool exposure | `shell=False`, no ambient remote egress |
+| `src/shoshin_gate/gate_engine.py` | Composite PR audit engine | `audit_pr_bundle` (Solomon + Hyle + Entropy + Commit Lint) |
+| `src/shoshin_gate/models.py` | Typed result dataclasses | `SolomonDiffResult`, `HyleAstScore`, `EntropyGateResult`, `RhetoricalCommitLint` |
+| `src/shoshin_gate/rust_core/` | Native bridge & parity | Connects to `rust/` (`shoshin-pr-worker`) with pure-Python fallback |
+| `src/shoshin_gate/cli.py` | CLI entrypoints (`shoshin-gate`, `shoshin-pr-gate`) | 9 subcommands (`anonymize-diff`, `hyle-score`, `entropy-gate`, `lint-commit`, `compile-changelog`, `audit-pr`, `verify-license`, `benchmark`, `mcp`) |
+| `src/shoshin_gate/mcp_server.py` | Stdio MCP server (`shoshin-gate-mcp`, `shoshin-pr-gate-mcp`) | 8 MCP tools (`shoshin_anonymize_diff`, `shoshin_hyle_score`, `shoshin_entropy_gate`, `shoshin_lint_commit`, `shoshin_compile_changelog`, `shoshin_audit_pr`, `shoshin_verify_license`, `shoshin_benchmark`) |
+| `src/shoshin_gate/py.typed` | PEP 561 typing marker | Typing metadata across Python 3.10–3.13 |
 
-## Design Invariants
+## Core Correctness Invariants
 
-1. **Zero-Egress Default:** All checks run locally without uploading user payloads to external SaaS APIs.
-2. **Fail-Closed Validation:** Malformed or incomplete inputs emit explicit diagnostic messages and non-zero exit codes rather than silent passes.
-3. **Deterministic Serialization:** JSON outputs are stable and diff-friendly for automated regression suites.
-4. **Minimal Dependency Surface:** Relying on the standard library eliminates transitive supply-chain churn and keeps cold-start latency negligible.
-5. **Clear Scope Boundaries:** Non-goals and alternatives are documented explicitly in `README.md` under `When NOT to Use`.
+1. **Author-Identity Stripping (Blind Review):** Solomon anonymization strips author headers, emails, and identifying metadata from unified diffs to reduce prestige and familiarity bias.
+2. **Pure Safe Rust Parity:** `rust/` (`shoshin-pr-worker`) compiles under `#![forbid(unsafe_code)]`; if absent, pure-Python fallback delivers identical outputs.
+3. **Zero Runtime Dependencies:** `dependencies = []` in `pyproject.toml`; pure stdlib Python `>=3.10`.
+4. **Zero-Egress Execution:** PR diffs, source files, and commit messages are analyzed locally with zero network telemetry.
+5. **Composite Verdict Determinism:** `audit_pr_bundle` yields reproducible verdicts for identical diff, source, and commit inputs.
+6. **Non-Security Scope:** Measures structural complexity and diff entropy—not exploitability or SAST vulnerabilities.
 
-## Data Flow & Error Handling
+## End-to-End Execution Flow
 
-1. **Ingest:** Accept structured CLI flags, file paths, or JSON payloads from caller or MCP client.
-2. **Validate:** Reject invalid types, out-of-range thresholds, or unsafe paths before running domain logic.
-3. **Evaluate:** Execute deterministic rules/heuristics and record per-check pass/fail evidence.
-4. **Emit:** Return structured JSON for automation or concise Markdown/text for human review.
+1. **Ingest:** Accept unified diff, base/head source, and commit message via CLI or `shoshin-gate-mcp`.
+2. **Anonymize (Solomon):** Strip author metadata for blind review (`SolomonDiffResult`).
+3. **Score AST (Hyle):** Compare base vs. head AST complexity (`HyleAstScore`).
+4. **Gate Entropy:** Evaluate line-entropy and churn noise (`EntropyGateResult`).
+5. **Lint Commit:** Check rhetorical rationale quality (`RhetoricalCommitLint`).
+6. **Emit Verdict:** Return composite JSON report, changelog output, or benchmark stats.
 
-## AIAG-VDA Style FMEA Table
+## Typing, Quality & Verification Gates
 
-| Failure Mode | Potential Effect | Severity | Cause | Occurrence | Detection | Mitigation |
-| :--- | :--- | :---: | :--- | :---: | :--- | :--- |
-| Malformed input payload | Runtime crash or ambiguous result | 6 | Unvalidated user/agent JSON | 4 | Input schema guard | Fail closed with actionable error message |
-| Nondeterministic output | Flaky CI/CD gates | 7 | Unsorted sets or clock/random drift | 3 | Snapshot/repeatability tests | Sort keys/outputs; avoid hidden randomness |
-| Over-scoped automation | Unwanted side effects on repo | 8 | Missing dry-run / read-only boundary | 2 | Automated test suite | Keep core pure and side-effect free |
-| Silent false negative | Defect escapes pre-flight gate | 8 | Weak threshold or skipped rule | 3 | Negative-case unit tests | Assert explicit failure cases in tests |
-| External dependency outage | Tool unusable offline | 5 | Network-bound library calls | 2 | Offline execution check | Zero runtime network dependencies |
+- **Type Checking:** `mypy` (`python_version = "3.10"`, `warn_return_any = true`, `warn_unused_configs = true`).
+- **Linting & Style:** `ruff` (`line-length = 100`, `target-version = "py310"`).
+- **Testing Matrix:** `pytest -W error`, `hypothesis>=6.100.0`, and `cargo test --manifest-path rust/Cargo.toml -q`.
+- **Compatibility:** POSIX Linux & macOS, Python 3.10–3.13. Apache-2.0 licensed (`LICENSE`, `NOTICE`).
 
-## Verification & Quality Gates
+## Performance & Resource Profile
 
-- Unit and integration tests executed locally via `pytest`.
-- Static linting and formatting checks via `ruff check .` / `ruff format --check .`.
-- Strict documentation and contract checks verified via CI drift gates.
-- End-to-end CLI smoke test confirming deterministic exit codes and clean JSON output.
+| Stage | Complexity | Backend | Network Egress |
+| :--- | :---: | :---: | :---: |
+| Solomon diff anonymization | `O(n)` diff bytes | Safe Rust / Python | None (0 bytes) |
+| Hyle AST complexity delta | `O(n)` source bytes | Python AST | None (0 bytes) |
+| Entropy gate scoring | `O(n)` diff lines | Safe Rust / Python | None (0 bytes) |
+| Commit lint & changelog | `O(m)` commit text | Python stdlib | None (0 bytes) |
 
-## Operational Notes
+## AIAG-VDA FMEA (Failure Modes & Effects Analysis)
 
-- Intended for local developer workstations, CI/CD runners, and stdio MCP agent clients.
-- Requires no background daemon, external database, or cloud account to execute core workflows.
-- When scaling to multi-tenant distributed telemetry or live production traffic switching, pair `shoshin-gate` with dedicated infrastructure services rather than stretching a local-first gate.
+| # | Failure Mode | Effect | S | O | D | RPN | Mitigation |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| 1 | Author email/handle leaks in anonymized diff | Blind review compromised | 8 | 2 | 2 | 32 | Strict header/metadata scrubbing tests |
+| 2 | Rust worker missing in local env | Degraded batch speed | 3 | 4 | 2 | 24 | Exact-parity pure-Python fallback |
+| 3 | Unparseable syntax in base/head source | AST scorer crash | 6 | 3 | 2 | 36 | Graceful parse error reporting |
+| 4 | Binary/vendored diff triggers noise | False entropy block | 5 | 3 | 2 | 30 | Documented non-goal & threshold guards |
+| 5 | Empty commit message passed | Crash in commit linter | 5 | 2 | 2 | 20 | Explicit empty-string guard |
+| 6 | Non-UTF-8 diff payload | Unhandled decode error | 4 | 3 | 2 | 24 | Clean UTF-8 check |
+| 7 | Stylometric de-anonymization by human | Residual author bias | 4 | 4 | 4 | 64 | Documented limitation from empirical research |
 
-## Security & Threat Model
+## Security & Operational Boundaries
 
-- **Path Confinement:** File inputs are validated against explicit caller-supplied paths without shell interpolation.
-- **No Ambient Network Calls:** Core evaluation executes offline with zero outbound telemetry or hidden API requests.
-- **Bounded Resource Usage:** Deterministic single-pass algorithms prevent unbounded memory or CPU spikes.
-- **Safe Subprocess Handling:** Where optional workers exist, invocations use `shell=False` and structured JSON-over-stdio.
+- **See `SECURITY.md`:** Vulnerability reporting policy is included in the repository.
+- **No Code Execution:** Parses diffs and ASTs statically without executing PR code.
+- **Non-Goals:** `shoshin-gate` is not a SAST vulnerability scanner, not an auto-formatter (`ruff`/`rustfmt`), and not designed for large binary/vendored diffs.
 
-## Compatibility & Runtime Matrix
+## CLI & MCP Aliases
+- CLI: `shoshin-gate` and legacy alias `shoshin-pr-gate` (9 subcommands).
+- MCP: `shoshin-gate-mcp` and legacy alias `shoshin-pr-gate-mcp` (8 tools).
+- Interactive Lab: `https://skupriienko.github.io/shoshin-gate/`
+- Packaging: `setuptools>=75.0.0`, Apache-2.0 (`LICENSE`, `NOTICE`).
 
-| Environment | Support | Notes |
-| :--- | :--- | :--- |
-| Python 3.10+ / 3.11+ | Primary | Standard library only for core execution |
-| Linux / macOS / Windows | Supported | Pure Python CLI and stdio MCP protocol |
-| CI/CD (GitHub Actions / GitLab) | Supported | Deterministic exit codes and `--json` output |
-| Air-gapped / Offline | Supported | Zero runtime network dependencies |
+## Verification & Release Hygiene
+- Zero external runtime dependencies (`dependencies = []`).
+- Pure Safe Rust worker (`shoshin-pr-worker`) compiles under `#![forbid(unsafe_code)]`.
+- Exact pure-Python fallback parity verified by `pytest -W error` and `hypothesis>=6.100.0`.
+- `cargo test --manifest-path rust/Cargo.toml -q` verifies the Rust data plane.
+- `SECURITY.md` documents vulnerability reporting.
+- `LICENSE` and `NOTICE` ship with Apache-2.0 terms.
