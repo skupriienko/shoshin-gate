@@ -4,7 +4,7 @@
 
 > Stop rubber-stamping noisy, high-entropy PRs — anonymize diffs for blind review, gate AST complexity spikes, lint commit rationale, and compile changelogs.
 
-## Why It Exists
+## The Problem: Noisy High-Entropy PRs and Review Bias
 
 Code reviews fail when reviewers skim past complexity spikes because of who opened the PR, or burn time decoding vague commit messages and unsplit mega-diffs. `shoshin-gate` strips author identity metadata for blind review, scores AST complexity deltas, blocks high-entropy churn before review, lints commit rationale, and compiles structured changelogs with a Pure Safe Rust core.
 
@@ -21,6 +21,9 @@ cargo build --manifest-path rust/Cargo.toml --release
 ```
 
 ## Quickstart
+
+See below for `shoshin-gate` details and runnable verification examples.
+
 
 ### CLI
 
@@ -60,6 +63,17 @@ See [`examples/quickstart.py`](examples/quickstart.py) for a runnable example an
   }
 }
 ```
+
+## Competitive Comparison Matrix
+
+| Capability | `shoshin-gate` | Standard PR Review | SAST Scanners |
+| :--- | :--- | :--- | :--- |
+| Runtime dependencies | `0` (pure stdlib) | Manual | Heavy |
+| Author-anonymized diffing | Built-in | None | None |
+| Entropy & AST complexity delta | Built-in + Safe Rust | None | Partial |
+| Rhetorical commit lint | Built-in | Manual | None |
+
+See [Architecture](docs/ARCHITECTURE.md) and [Competitive Research](docs/COMPETITIVE_RESEARCH.md).
 
 ## Technical Architecture & Specialist Reference
 
